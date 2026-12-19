@@ -6,9 +6,9 @@
 
 One parcel in four needs a second route. A sorter can choose the usual route immediately or pay to read a label. Its camera sometimes fogs up. A fallible self-check gives the sorter a clue about its ability to read.
 
-[Download the standalone lab](https://github.com/kimphuctran/adaptive-intelligence-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
+[Run this lab](https://kimphuctran.github.io/adaptive-intelligence-lab/) · [Download the standalone lab](https://github.com/kimphuctran/adaptive-intelligence-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
-[![Expected cost across camera conditions in the interactive lab](preview.webp)](index.html)
+[![Expected cost across camera conditions in the interactive lab](preview.webp)](https://kimphuctran.github.io/adaptive-intelligence-lab/)
 
 ## A first experiment
 
@@ -59,3 +59,9 @@ node scenarios.test.js
 The standalone page embeds the same calculation as `model.js`. After editing the model, use `node sync.js` to refresh the embedded copy. The README table and screenshot reflect the original settings.
 
 [Explore the research software collection](https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc)
+
+## Related experiments in this repository
+
+- [Alarm calibration lab](https://kimphuctran.github.io/adaptive-intelligence-lab/experiments/alarm-calibration-lab/) · How much evidence does a maintenance alarm need before installation? [Source and assumptions](experiments/alarm-calibration-lab/)
+
+[Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)
