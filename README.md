@@ -8,7 +8,16 @@ One parcel in four needs a second route. A sorter can choose the usual route imm
 
 [Run this lab](https://kimphuctran.github.io/adaptive-intelligence-lab/) · [Download the standalone lab](https://github.com/kimphuctran/adaptive-intelligence-lab/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*Adaptive intelligence as the regulation of accessible consequences: a contextual and causal account of cognitive self-modelling*  
+Kim Phuc Tran · **Under review**
+
 [![Expected cost across camera conditions in the interactive lab](preview.webp)](https://kimphuctran.github.io/adaptive-intelligence-lab/)
+
+### Research origins
+
+Work on measurement error and statistical monitoring began in **2014**. The study asks what changes when a decision maker can assess the reliability of its own observations before paying for another measurement.
 
 ## A first experiment
 
@@ -62,6 +71,7 @@ The standalone page embeds the same calculation as `model.js`. After editing the
 
 ## Related experiments in this repository
 
-- [Alarm calibration lab](https://kimphuctran.github.io/adaptive-intelligence-lab/experiments/alarm-calibration-lab/) · How much evidence does a maintenance alarm need before installation? [Source and assumptions](experiments/alarm-calibration-lab/)
+- [Alarm calibration lab](https://kimphuctran.github.io/adaptive-intelligence-lab/experiments/alarm-calibration-lab/) · How much evidence does a maintenance alarm need before installation? [Source and assumptions](https://github.com/kimphuctran/adaptive-intelligence-lab/tree/master/experiments/alarm-calibration-lab)  
+  Related manuscript · [*Risk-constrained design of machine-learning alarm policies under finite reference data*](https://github.com/kimphuctran/adaptive-intelligence-lab/tree/master/experiments/alarm-calibration-lab#related-manuscript)
 
 [Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)
