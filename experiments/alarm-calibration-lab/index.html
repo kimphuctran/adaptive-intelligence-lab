@@ -76,10 +76,22 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
 @media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
 @media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+
+#lab-language{border-radius:8px;background:#fff;color:#143447;border:1px solid #aac5cf;padding:8px 10px;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+#lab-language:focus-visible{outline:3px solid #f5b04a;outline-offset:3px}
+
+nav,footer{flex-wrap:wrap}
+.brand,.legend span,.control,.card,.panel,aside,.grid>*{min-width:0}
+.card,.control,.legend,#tip,#formula,button,h1,h2,.kicker{overflow-wrap:anywhere;hyphens:auto}
+.control output{flex-shrink:0;max-width:48%}
+.control input{min-width:0}
+.legend i{flex:none}
+@media(max-width:940px){.tools{gap:12px}.tools .tag{display:none}.control .row:first-child{flex-wrap:wrap}.control output{max-width:none;padding-left:0}}
+@media(max-width:620px){nav{gap:10px}.tools{justify-content:space-between;width:100%}.tools a:first-of-type{display:inline}.tools{gap:6px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}.card small{grid-column:1}.card b{grid-column:2;grid-row:1/3;max-width:42vw;text-align:right}.control output{max-width:none}footer{gap:10px}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/adaptive-intelligence-lab/tree/master/experiments/alarm-calibration-lab">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/adaptive-intelligence-lab/tree/master/experiments/alarm-calibration-lab">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -177,14 +189,124 @@ if(typeof module!=='undefined')module.exports=model;
 
 </script>
 <script>
-(()=>{
+((base)=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const picker=document.getElementById('lab-language');
+const requested=new URLSearchParams(location.search).get('lang');
+let preferred;
+try{preferred=localStorage.getItem(storageKey)}catch{}
+let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+function applyLanguage(code){
+ lang=code;
+ document.documentElement.lang=lang;
+ picker.value=lang;
+ picker.setAttribute('aria-label',t('Language'));
+ try{localStorage.setItem(storageKey,lang)}catch{}
+}
+picker.onchange=()=>{
+ const next=picker.value;
+ try{const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(history.state,'',u)}catch{}
+ renderLanguage(next);
+};
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString(({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[lang],{maximumFractionDigits:4}):String(x);
 const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
 const colours=['var(--a)','var(--b)','var(--c)'];
-let vals=model.controls.map(c=>c[5]),last,pinned;
+// Display strings are kept separate from the model and its numeric arrays.
+// Each entry gives the French, Vietnamese and Dutch versions, in that order.
+const translations={
+ "Language":["Langue","Ngôn ngữ","Taal"],
+ "RESEARCH LAB":["LABO DE RECHERCHE","PHÒNG NGHIÊN CỨU","ONDERZOEKSLAB"],
+ "Research authors":["Auteurs de l’étude","Tác giả nghiên cứu","Onderzoekers"],
+ "All projects ↗":["Tous les projets ↗","Tất cả dự án ↗","Alle projecten ↗"],
+ "Scenarios":["Scénarios","Kịch bản","Scenario’s"],
+ "Pin comparison":["Épingler pour comparer","Ghim để so sánh","Vastzetten om te vergelijken"],
+ "Clear comparison":["Effacer la comparaison","Bỏ so sánh","Vergelijking wissen"],
+ "Saved → current":["Enregistré → actuel","Đã lưu → hiện tại","Opgeslagen → huidig"],
+ "Export CSV ↓":["Exporter en CSV ↓","Xuất CSV ↓","CSV exporteren ↓"],
+ "Save JSON ↓":["Enregistrer en JSON ↓","Lưu JSON ↓","JSON opslaan ↓"],
+ "Assumptions":["Hypothèses","Giả định","Aannames"],
+ "↺ Reset":["↺ Réinitialiser","↺ Đặt lại","↺ Herstellen"],
+ "Try this":["À vous de jouer","Hãy thử","Probeer dit"],
+ "Model, assumptions and limits":["Modèle, hypothèses et limites","Mô hình, giả định và giới hạn","Model, aannames en beperkingen"],
+ "View numerical results":["Afficher les résultats chiffrés","Xem kết quả dạng số","Numerieke resultaten bekijken"],
+ "Illustrative simulation · Synthetic inputs · Runs locally in your browser":["Simulation illustrative · Données synthétiques · Calcul dans votre navigateur","Mô phỏng minh họa · Dữ liệu giả lập · Chạy cục bộ trên trình duyệt","Illustratieve simulatie · Synthetische gegevens · Draait lokaal in uw browser"],
+ "Inspect the model ↗":["Voir le modèle ↗","Xem mô hình ↗","Model bekijken ↗"],
+ "Alarm calibration lab":["Étalonnage des alarmes","Hiệu chuẩn cảnh báo","Alarmkalibratie"],
+ "Industrial AI":["IA industrielle","AI công nghiệp","Industriële AI"],
+ "How much evidence does a maintenance alarm need before installation?":["Combien de données faut-il avant d’installer une alarme de maintenance ?","Cần bao nhiêu bằng chứng trước khi lắp cảnh báo bảo trì?","Hoeveel bewijs is nodig om een onderhoudsalarm te installeren?"],
+ "A plant compares several anomaly detectors. Each reports its highest score per shift. Choose a threshold that limits unnecessary inspections, even if the team picks its detector after seeing the reference data.":["Une usine compare plusieurs détecteurs d’anomalies. Chacun fournit son score maximal par poste. Choisissez un seuil qui limite les inspections inutiles, même si l’équipe choisit le détecteur après avoir vu les données de référence.","Một nhà máy so sánh nhiều bộ phát hiện bất thường. Mỗi bộ báo điểm cao nhất của từng ca. Hãy chọn ngưỡng hạn chế kiểm tra không cần thiết cả khi nhóm chọn bộ phát hiện sau khi xem dữ liệu tham chiếu.","Een fabriek vergelijkt anomaliedetectoren. Elke detector meldt de hoogste score per dienst. Kies een drempel die onnodige inspecties beperkt, zelfs als het team pas na inzage van de referentiegegevens een detector kiest."],
+ "This example isolates the effect of limited reference data on alarm design. It uses ranked shift maxima to study uncertainty across installations. It does not reproduce a sequential mixture detector or estimate how quickly faults will be found.":["L’exercice isole l’effet d’un échantillon de référence limité. Le classement des maxima par poste permet d’étudier l’incertitude entre installations. L’exercice ne reproduit pas de détecteur séquentiel par mélange et n’estime pas le délai de détection.","Bài tập tách riêng tác động của dữ liệu tham chiếu hạn chế lên thiết kế cảnh báo. Xếp hạng cực đại theo ca giúp nghiên cứu độ bất định giữa các lần triển khai. Bài tập không tái hiện bộ phát hiện hỗn hợp tuần tự hay ước tính thời gian phát hiện lỗi.","Deze oefening isoleert de invloed van beperkte referentiegegevens op alarmontwerp. Gerangschikte maxima per dienst tonen de onzekerheid tussen installaties. De oefening bootst geen sequentiële mengseldetector na en schat de detectietijd niet."],
+ "Healthy shifts":["Postes sans défaut","Ca không có lỗi","Storingsvrije diensten"],
+ "False alarm limit":["Limite de fausses alarmes","Giới hạn báo động giả","Grens voor vals alarm"],
+ "Candidate detectors":["Détecteurs candidats","Số bộ phát hiện ứng viên","Kandidaatdetectoren"],
+ "Required confidence":["Confiance requise","Độ tin cậy yêu cầu","Vereist vertrouwen"],
+ "Screen 12 models":["Comparer 12 modèles","Sàng lọc 12 mô hình","12 modellen toetsen"],
+ "Short reference":["Référence courte","Ít ca tham chiếu","Korte referentieperiode"],
+ "One fixed model":["Un modèle fixé à l’avance","Một mô hình cố định","Eén vast model"],
+ "Confidence that the false alarm limit holds":["Confiance dans le respect de la limite de fausses alarmes","Độ tin cậy rằng tỷ lệ báo động giả nằm trong giới hạn","Vertrouwen dat de grens voor vals alarm wordt gerespecteerd"],
+ "Threshold rank from highest score":["Rang du seuil par score décroissant","Hạng ngưỡng theo điểm giảm dần","Drempelrang vanaf de hoogste score"],
+ "%":["%","%","%"],
+ "X ∼ Binomial(n, α)   ·   C(r) = max(0, 1 − m × Pr[X < r])":["X ∼ Binomiale(n, α)   ·   C(r) = max(0, 1 − m × Pr[X < r])","X ∼ Nhị thức(n, α)   ·   C(r) = max(0, 1 − m × Pr[X < r])","X ∼ Binomiaal(n, α)   ·   C(r) = max(0, 1 − m × Pr[X < r])"],
+ "For each of m fixed detectors, rank the maxima of n independent healthy shifts from high to low. Trigger once if the next maximum exceeds the rth score. Assume continuous scores and unchanged operating conditions. Within a shift, sensor readings may be dependent.":["Pour chacun des m détecteurs fixés, classez par ordre décroissant les maxima de n postes indépendants sans défaut. Déclenchez une seule alarme si le maximum suivant dépasse le score de rang r. Les scores sont continus et les conditions stables. Les mesures d’un même poste peuvent être dépendantes.","Với mỗi bộ trong m bộ phát hiện cố định, xếp các cực đại của n ca độc lập không lỗi theo thứ tự giảm dần. Phát một cảnh báo nếu cực đại kế tiếp vượt điểm hạng r. Giả định điểm liên tục và điều kiện vận hành ổn định. Các số đo cùng ca có thể phụ thuộc nhau.","Rangschik voor elk van de m vaste detectoren de maxima van n onafhankelijke storingsvrije diensten van hoog naar laag. Geef één alarm als het volgende maximum de score op rang r overschrijdt. Neem continue scores en stabiele omstandigheden aan. Metingen binnen één dienst mogen afhankelijk zijn."],
+ "For one detector, X counts calibration scores above the population quantile at 1 − α. If X is below r, the installed false alarm probability exceeds α. The union bound gives simultaneous confidence C across calibration samples, even if detectors share data. Higher ranks lower the threshold. Drift or refitting after calibration can invalidate this calculation.":["Pour un détecteur, X compte les scores d’étalonnage supérieurs au quantile de population 1 − α. Si X < r, la probabilité de fausse alarme dépasse α. La borne de l’union fournit une confiance simultanée C sur les échantillons, même avec des données partagées. Un rang plus grand abaisse le seuil. Une dérive ou un réajustement ultérieur peut invalider le calcul.","Với một bộ phát hiện, X đếm số điểm hiệu chuẩn vượt phân vị tổng thể 1 − α. Nếu X < r, xác suất báo động giả khi triển khai vượt α. Bất đẳng thức hợp cho độ tin cậy đồng thời C trên các mẫu hiệu chuẩn, kể cả khi dùng chung dữ liệu. Số thứ hạng càng lớn thì ngưỡng càng thấp. Trôi dữ liệu hoặc khớp lại mô hình sau hiệu chuẩn có thể làm kết quả mất hiệu lực.","Voor één detector telt X de kalibratiescores boven het populatiekwantiel 1 − α. Als X < r, overschrijdt de kans op vals alarm na installatie α. De uniegrens geeft gelijktijdige betrouwbaarheid C over kalibratiesteekproeven, ook bij gedeelde data. Hogere rangnummers verlagen de drempel. Drift of opnieuw fitten na kalibratie kan de berekening ongeldig maken."],
+ "Compare one fixed model with twelve candidates on the same 200 shifts. Then shorten the reference to 80 shifts. How many more healthy shifts would support even the highest threshold?":["Comparez un modèle fixe et douze candidats sur les mêmes 200 postes, puis réduisez la référence à 80. Combien de postes sans défaut faut-il ajouter pour justifier même le seuil le plus haut ?","So sánh một mô hình cố định với 12 ứng viên trên cùng 200 ca rồi giảm còn 80 ca. Cần thêm bao nhiêu ca không lỗi để ngay cả ngưỡng cao nhất cũng đạt yêu cầu?","Vergelijk één vast model met twaalf kandidaten over dezelfde 200 diensten. Beperk de referentie daarna tot 80. Hoeveel extra storingsvrije diensten zijn nodig om zelfs de hoogste drempel te onderbouwen?"],
+ "Largest valid rank":["Rang maximal valide","Hạng hợp lệ lớn nhất","Hoogste geldige rang"],
+ "Rank # is the highest score":["Le rang # correspond au score maximal","Hạng # là điểm cao nhất","Rang # is de hoogste score"],
+ "Confidence bound":["Borne de confiance","Cận tin cậy","Betrouwbaarheidsgrens"],
+ "At rank # across all candidates":["Au rang # pour tous les candidats","Tại hạng # cho mọi ứng viên","Op rang # voor alle kandidaten"],
+ "Minimum shifts":["Minimum de postes","Số ca tối thiểu","Minimumaantal diensten"],
+ "For rank # to meet the target":["Pour atteindre la cible au rang #","Để hạng # đạt mục tiêu","Voor het doel op rang #"],
+ "None":["Aucun","Không có","Geen"],
+ "One detector":["Un détecteur","Một bộ phát hiện","Eén detector"],
+ "All # detectors":["Les # détecteurs","Cả # bộ phát hiện","Alle # detectoren"],
+ "Required":["Cible","Yêu cầu","Vereist"],
+ "Use the #rd highest score as the threshold":["Choisir le score de rang # comme seuil","Dùng điểm cao thứ # làm ngưỡng","Neem de score op rang # als drempel"],
+ "No rank clears the confidence check":["Aucun rang n’atteint la confiance requise","Không hạng nào đạt độ tin cậy yêu cầu","Geen rang haalt de vereiste betrouwbaarheid"],
+ "Use the #th highest score as the threshold":["Choisir le score de rang # comme seuil","Dùng điểm cao thứ # làm ngưỡng","Neem de score op rang # als drempel"],
+ "Use the #nd highest score as the threshold":["Choisir le score de rang # comme seuil","Dùng điểm cao thứ # làm ngưỡng","Neem de score op rang # als drempel"],
+ "Use the #st highest score as the threshold":["Choisir le score de rang # comme seuil","Dùng điểm cao thứ # làm ngưỡng","Neem de score op rang # als drempel"],
+ "Use the highest score as the threshold":["Choisir le score maximal comme seuil","Dùng điểm cao nhất làm ngưỡng","Neem de hoogste score als drempel"],
+ "Rank # meets the #% confidence target for a false alarm limit of #% per healthy shift. Moving to rank # lowers the confidence bound to #%.":["Le rang # atteint la confiance de # % pour une limite de # % de fausses alarmes par poste sans défaut. Au rang #, la borne tombe à # %.","Hạng # đạt độ tin cậy #% với giới hạn báo động giả #% mỗi ca không lỗi. Sang hạng #, cận tin cậy giảm xuống #%.","Rang # haalt het betrouwbaarheidsdoel van #% bij een grens van #% vals alarm per storingsvrije dienst. Op rang # daalt de betrouwbaarheidsgrens tot #%."],
+ "Even the highest score gives a confidence bound of #%. Add # independent healthy shifts to meet this target at rank # with the same fixed detector set.":["Même le maximum ne donne qu’une borne de # %. Ajoutez # postes indépendants sans défaut pour atteindre la cible au rang # avec les mêmes détecteurs.","Ngay cả điểm cao nhất cũng chỉ đạt cận tin cậy #%. Thêm # ca độc lập không lỗi để đạt mục tiêu ở hạng # với cùng tập bộ phát hiện.","Zelfs de hoogste score geeft slechts een grens van #%. Voeg # onafhankelijke storingsvrije diensten toe om met dezelfde detectoren het doel op rang # te halen."],
+ "Even the highest score gives a confidence bound of #%. Add # independent healthy shift to meet this target at rank # with the same fixed detector set.":["Même le maximum ne donne qu’une borne de # %. Ajoutez # poste indépendant sans défaut pour atteindre la cible au rang # avec les mêmes détecteurs.","Ngay cả điểm cao nhất cũng chỉ đạt cận tin cậy #%. Thêm # ca độc lập không lỗi để đạt mục tiêu ở hạng # với cùng tập bộ phát hiện.","Zelfs de hoogste score geeft slechts een grens van #%. Voeg # onafhankelijke storingsvrije dienst toe om met dezelfde detectoren het doel op rang # te halen."]
+};
+function t(value){
+ if(lang==='en'||typeof value!=='string')return value;
+ const slot=languages.indexOf(lang)-1;
+ if(Object.hasOwn(translations,value))return translations[value][slot];
+ const numbers=[];
+ const key=value.replace(/[−-]?\d+(?:\.\d+)?/g,n=>{numbers.push(n.replace('.',','));return '#'});
+ if(!Object.hasOwn(translations,key))return /[A-Za-z]/.test(value)?value:value.replace(/(\d)\.(?=\d)/g,'$1,');
+ let i=0;
+ return translations[key][slot].replace(/#/g,()=>numbers[i++]);
+}
+function translatedModel(){
+ const m={...base};
+ for(const k of ['area','title','question','description','reference','chart','formula','exercise','x','y'])m[k]=t(base[k]);
+ m.notes=base.notes.map(t);
+ m.controls=base.controls.map(([name,unit,...range])=>[t(name),t(unit),...range]);
+ m.presets=base.presets.map(([name,values])=>[t(name),values]);
+ m.run=values=>{
+  const r=base.run(values);
+  return {...r,metrics:r.metrics.map(row=>row.map(t)),lines:r.lines.map(([name,series])=>[t(name),series]),verdict:t(r.verdict),detail:t(r.detail)};
+ };
+ return m;
+}
+const labels=[...document.querySelectorAll('.tools .tag, .tools a:first-of-type, #csv, #json, aside h2, #reset, #try .kicker, details summary, footer span, footer a, .brand small')].map(el=>[el,el.textContent]);
+const credit=document.title.slice(document.title.indexOf(' · '));
+let vals=base.controls.map(c=>c[5]),last,pinned,model;
+function renderLanguage(code){
+ applyLanguage(code);
+ model=translatedModel();
+ document.title=model.title+credit;
+ document.querySelector('meta[name=description]').content=model.question;
+ for(const [el,label] of labels)el.textContent=t(label);
+ $('presets').setAttribute('aria-label',t('Scenarios'));
+ if(pinned)pinned=record(pinned.inputs.map(x=>x.value));
+
 for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
 $('area').textContent=model.area+'   /   '+model.title;
 $('unit').textContent=model.y;$('scenario').textContent=model.description;
@@ -192,6 +314,10 @@ $('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
 $('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
 '<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
 $('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+refresh();
+}
 function graph({labels,lines}){
  const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
  const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
@@ -207,7 +333,7 @@ function graph({labels,lines}){
  for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
  const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
  for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
- svg+=txt((L+R)/2,H-3,model.x);
+ svg+=txt(W/2,H-3,model.x);
  lines.forEach(([_,ys],j)=>{
  const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
  svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
@@ -215,6 +341,8 @@ function graph({labels,lines}){
  });
  svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
  plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ const axis=plot.querySelector('text:last-of-type');
+ if(axis&&axis.getComputedTextLength()>W-10){axis.setAttribute('textLength',W-10);axis.setAttribute('lengthAdjust','spacingAndGlyphs')}
  $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
  plot.onpointermove=e=>{
  const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
@@ -225,25 +353,23 @@ function graph({labels,lines}){
  plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
 }
 function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
-function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function record(values=vals){return {inputs:model.controls.map((c,i)=>({name:c[0],value:values[i],unit:c[1]})),result:model.run(values.slice())}}
 function refresh(){
  last=model.run(vals.slice());
  model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
  $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
  for(const k of ['verdict','detail'])$(k).textContent=last[k];
- $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
- if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('pinned').hidden=!pinned;$('pin').textContent=t(pinned?'Clear comparison':'Pin comparison');
+ if(pinned)$('pinned').innerHTML='<b>'+t('Saved → current')+'</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
  $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
  graph(last);
 }
-model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
-document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
 $('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
 $('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
 function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='alarm-calibration-lab.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
 $('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
-window.addEventListener('resize',()=>graph(last));refresh();
-})();
+window.addEventListener('resize',()=>graph(last));renderLanguage(lang);
+})(model);
 </script></body></html>
