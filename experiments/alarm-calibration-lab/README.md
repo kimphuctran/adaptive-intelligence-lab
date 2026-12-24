@@ -1,5 +1,7 @@
 # Alarm calibration lab
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 [Kim Phuc Tran](https://sites.google.com/view/kim-phuc-tran) · ENSAIT, Université de Lille · GEMTEX
 
 ## How much evidence does a maintenance alarm need before installation?
